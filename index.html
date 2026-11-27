@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#2a2233" />
+<title>사주 운세 마을 · 달빛 아래 오늘의 이야기</title>
+<meta name="description" content="사주팔자, 타로, 꿈풀이, 작명, 궁합, 명상까지 — 달빛 아래 3D 점술 마을에서 오늘의 운세를 만나보세요." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="stage-bg" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <div class="frame" id="frame">
+
+    <!-- ================= 오늘 ================= -->
+    <section class="screen is-active" id="screen-today" data-screen="today" aria-label="오늘의 운세">
+      <div class="hero">
+        <img class="hero__img" src="assets/village.jpg" alt="달빛이 내려앉은 한옥 점술 마을" />
+        <div class="hero__vignette" aria-hidden="true"></div>
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="petals" aria-hidden="true" id="petals"></div>
+
+        <header class="hud">
+          <div class="hud__brand">
+            <span class="hud__seal">福</span>
+            <div>
+              <h1 class="hud__title">사주 운세 마을</h1>
+              <p class="hud__sub">달빛 아래, 오늘의 이야기</p>
+            </div>
+          </div>
+          <div class="hud__tools">
+            <span class="hud__live" id="liveBadge"><i class="dot"></i><span id="liveCount">12</span>명</span>
+            <button class="icon-btn" id="bgmBtn" type="button" aria-label="배경 음악 켜기" title="배경 음악">
+              <span class="icon-btn__on">♪</span><span class="icon-btn__off">♪̸</span>
+            </button>
+            <button class="icon-btn" id="settingsBtn" type="button" aria-label="설정" title="설정">⚙</button>
+          </div>
+        </header>
+
+        <div class="hotspots" id="hotspots">
+          <button class="hotspot" style="--x:45%;--y:42%" data-go="saju" type="button">
+            <span class="hotspot__pin">🏯</span><span class="hotspot__label">사주 전각</span>
+          </button>
+          <button class="hotspot" style="--x:78%;--y:27%" data-go="naming" type="button">
+            <span class="hotspot__pin">🖌</span><span class="hotspot__label">작명소</span>
+          </button>
+          <button class="hotspot" style="--x:64%;--y:47%" data-go="dream" type="button">
+            <span class="hotspot__pin">🍵</span><span class="hotspot__label">꿈풀이 찻집</span>
+          </button>
+          <button class="hotspot" style="--x:87%;--y:56%" data-go="tarot" type="button">
+            <span class="hotspot__pin">🔮</span><span class="hotspot__label">타로 천막</span>
+          </button>
+          <button class="hotspot" style="--x:16%;--y:51%" data-go="meditate" type="button">
+            <span class="hotspot__pin">🏮</span><span class="hotspot__label">명상 정자</span>
+          </button>
+          <button class="hotspot" style="--x:67%;--y:86%" data-go="wish" type="button">
+            <span class="hotspot__pin">🪔</span><span class="hotspot__label">소원 연못</span>
+          </button>
+        </div>
+
+        <div class="villagers" id="villagers"></div>
+      </div>
+
+      <div class="today-body">
+        <div class="date-bar">
+          <div class="date-bar__main">
+            <strong id="solarDate">2026년 11월 27일 금요일</strong>
+            <span id="lunarDate">음력 10월 19일</span>
+          </div>
+          <span class="date-bar__iljin" id="iljinChip">을사일</span>
+        </div>
+
+        <p class="greeting" id="greeting">달빛이 마을에 내려앉았어요.</p>
+
+        <section class="card score-card">
+          <div class="score-card__top">
+            <div class="score-ring" id="scoreRing" style="--p:0">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                <circle class="ring-fg" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="score-ring__num"><b id="scoreNum">0</b><small>점</small></div>
+            </div>
+            <div class="score-card__head">
+              <p class="eyebrow">오늘의 총운</p>
+              <h2 id="scoreTitle">기운이 고요히 흐르는 날</h2>
+              <p class="score-card__desc" id="scoreDesc">마을의 달이 당신의 하루를 비추고 있어요.</p>
+            </div>
+          </div>
+          <div class="cats" id="catList"></div>
+        </section>
+
+        <div class="lucky-row" id="luckyRow"></div>
+        <div id="profileNudge"></div>
+
+        <section class="card advice-card">
+          <div class="advice-card__head">
+            <span class="seal seal--sm">解</span>
+            <h3>오늘의 한마디</h3>
+          </div>
+          <p id="adviceText">—</p>
+          <div class="tag-row" id="todayTags"></div>
+        </section>
+
+        <div class="quick-pills" id="quickPills">
+          <button class="pill" data-quick="pouche" type="button"><span>🧧</span>복주머니</button>
+          <button class="pill" data-quick="coins" type="button"><span>🪙</span>엽전점</button>
+          <button class="pill" data-quick="lantern" type="button"><span>🏮</span>소원등</button>
+          <button class="pill" data-quick="pond" type="button"><span>💧</span>연못동전</button>
+        </div>
+
+        <h2 class="sect-title">마을 산책</h2>
+        <div class="grid-2" id="featureGrid"></div>
+
+        <p class="footnote">운세는 재미와 성찰을 위한 이야기예요. 중요한 결정은 당신의 판단으로.</p>
+      </div>
+    </section>
+
+    <!-- ================= 사주 ================= -->
+    <section class="screen" id="screen-saju" data-screen="saju" aria-label="사주팔자">
+      <header class="screen-head">
+        <div>
+          <p class="eyebrow">四柱八字</p>
+          <h1>사주팔자 전각</h1>
+        </div>
+        <span class="screen-head__seal">柱</span>
+      </header>
+
+      <div id="sajuEmpty">
+        <p class="lead">태어난 날과 시각을 알려주시면, 여덟 글자로 당신의 기운을 풀어드릴게요.</p>
+        <form class="card form" id="sajuForm" autocomplete="off">
+          <label class="field">
+            <span class="field__label">이름 <em>(선택)</em></span>
+            <input class="input" type="text" id="sajuName" placeholder="예) 수야" maxlength="20" />
+          </label>
+          <div class="field">
+            <span class="field__label">양력 / 음력</span>
+            <div class="segmented" data-seg="calendar">
+              <button type="button" class="is-on" data-v="solar">양력</button>
+              <button type="button" data-v="lunar">음력</button>
+            </div>
+          </div>
+          <div class="field-row field-row--3">
+            <label class="field"><span class="field__label">태어난 해</span>
+              <select class="input" id="sajuYear"></select></label>
+            <label class="field"><span class="field__label">월</span>
+              <select class="input" id="sajuMonth"></select></label>
+            <label class="field"><span class="field__label">일</span>
+              <select class="input" id="sajuDay"></select></label>
+          </div>
+          <label class="checkline">
+            <input type="checkbox" id="sajuLeap" /> <span>음력 윤달이에요</span>
+          </label>
+          <div class="field-row">
+            <label class="field"><span class="field__label">태어난 시</span>
+              <select class="input" id="sajuHour"></select></label>
+            <div class="field">
+              <span class="field__label">성별</span>
+              <div class="segmented" data-seg="gender">
+                <button type="button" class="is-on" data-v="f">여성</button>
+                <button type="button" data-v="m">남성</button>
+              </div>
+            </div>
+          </div>
+          <p class="hint" id="calendarHint">양력 그대로 계산해요. 절기 경계일은 하루쯤 어긋날 수 있어요.</p>
+          <button class="btn btn--primary btn--block" type="submit">사주 풀어보기</button>
+        </form>
+      </div>
+
+      <div id="sajuResult" hidden></div>
+    </section>
+
+    <!-- ================= 타로 ================= -->
+    <section class="screen" id="screen-tarot" data-screen="tarot" aria-label="타로">
+      <header class="screen-head">
+        <div>
+          <p class="eyebrow">Tarot</p>
+          <h1>타로 천막</h1>
+        </div>
+        <span class="screen-head__seal">卜</span>
+      </header>
+
+      <div id="tarotIntro">
+        <p class="lead">마음속 질문을 하나 떠올려 보세요. 카드가 조용히 답을 건넬 거예요.</p>
+        <div class="grid-2">
+          <button class="choice" data-tarot="one" type="button">
+            <span class="choice__emoji">🃏</span>
+            <strong>오늘의 카드</strong>
+            <small>한 장으로 읽는 오늘의 기운</small>
+          </button>
+          <button class="choice" data-tarot="three" type="button">
+            <span class="choice__emoji">🌙</span>
+            <strong>과거 · 현재 · 미래</strong>
+            <small>세 장으로 읽는 흐름</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="tarotStage" hidden>
+        <div class="tarot-tent">
+          <div class="tarot-deck" id="tarotDeck"></div>
+        </div>
+        <p class="tarot-hint" id="tarotHint">카드를 눌러 뽑아보세요</p>
+        <div class="tarot-cards" id="tarotCards"></div>
+        <div class="tarot-readings" id="tarotReadings"></div>
+        <div class="row-actions">
+          <button class="btn btn--ghost" id="tarotAgain" type="button">다시 뽑기</button>
+          <button class="btn btn--soft" id="tarotBack" type="button">다른 방식</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 꿈풀이 ================= -->
+    <section class="screen" id="screen-dream" data-screen="dream" aria-label="꿈풀이">
+      <header class="screen-head">
+        <div>
+          <p class="eyebrow">解夢</p>
+          <h1>꿈풀이 찻집</h1>
+        </div>
+        <span class="screen-head__seal">夢</span>
+      </header>
+      <p class="lead">간밤에 본 꿈을 검색해 보세요. 찻집 주인이 따뜻한 해몽을 건넵니다.</p>
+      <div class="searchbar">
+        <span>🔍</span>
+        <input type="search" id="dreamSearch" placeholder="예) 뱀, 물, 이빨, 돼지" />
+      </div>
+      <div class="chips" id="dreamCats"></div>
+      <p class="result-count" id="dreamCount"></p>
+      <div class="dream-list" id="dreamList"></div>
+    </section>
+
+    <!-- ================= 작명 ================= -->
+    <section class="screen" id="screen-naming" data-screen="naming" aria-label="작명">
+      <header class="screen-head">
+        <div>
+          <p class="eyebrow">命名</p>
+          <h1>작명소</h1>
+        </div>
+        <span class="screen-head__seal">名</span>
+      </header>
+      <p class="lead">성씨와 바라는 마음을 알려주시면, 뜻을 담은 이름을 지어드려요.</p>
+      <form class="card form" id="namingForm" autocomplete="off">
+        <label class="field">
+          <span class="field__label">성씨</span>
+          <input class="input" type="text" id="namingSurname" placeholder="예) 김, 이, 박, 최" maxlength="2" />
+        </label>
+        <div class="field">
+          <span class="field__label">담고 싶은 마음</span>
+          <div class="chips chips--wrap" id="namingMeanings"></div>
+        </div>
+        <div class="field">
+          <span class="field__label">원하는 기운 <em>(선택)</em></span>
+          <div class="chips chips--wrap" id="namingElements"></div>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">이름 지어보기</button>
+      </form>
+      <div id="namingResults"></div>
+    </section>
+
+    <!-- ================= 궁합 ================= -->
+    <section class="screen" id="screen-match" data-screen="match" aria-label="궁합">
+      <header class="screen-head">
+        <div>
+          <p class="eyebrow">宮合</p>
+          <h1>궁합 정원</h1>
+        </div>
+        <span class="screen-head__seal">合</span>
+      </header>
+      <p class="lead">두 사람의 여덟 글자가 만나면 어떤 기운이 피어날까요.</p>
+      <form class="card form" id="matchForm" autocomplete="off">
+        <div class="person">
+          <span class="person__tag">나</span>
+          <div class="field-row field-row--tight">
+            <label class="field"><span class="field__label">이름</span>
+              <input class="input" type="text" id="matchNameA" placeholder="나" maxlength="12" /></label>
+            <label class="field"><span class="field__label">생년월일</span>
+              <input class="input" type="date" id="matchDateA" /></label>
+          </div>
+          <label class="checkline checkline--sm"><input type="checkbox" id="matchTimeA" /> <span>태어난 시각까지 알려줄게요</span></label>
+          <select class="input" id="matchHourA" hidden></select>
+        </div>
+        <div class="person">
+          <span class="person__tag person__tag--b">상대</span>
+          <div class="field-row field-row--tight">
+            <label class="field"><span class="field__label">이름</span>
+              <input class="input" type="text" id="matchNameB" placeholder="상대방" maxlength="12" /></label>
+            <label class="field"><span class="field__label">생년월일</span>
+              <input class="input" type="date" id="matchDateB" /></label>
+          </div>
+          <label class="checkline checkline--sm"><input type="checkbox" id="matchTimeB" /> <span>태어난 시각까지 알려줄게요</span></label>
+          <select class="input" id="matchHourB" hidden></select>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">궁합 보기</button>
+      </form>
+      <div id="matchResult"></div>
+    </section>
+
+    <!-- ================= 명상 ================= -->
+    <section class="screen" id="screen-meditate" data-screen="meditate" aria-label="명상">
+      <header class="screen-head">
+        <div>
+          <p class="eyebrow">冥想</p>
+          <h1>기도 · 명상방</h1>
+        </div>
+        <span class="screen-head__seal">靜</span>
+      </header>
+      <p class="lead">정자의 등불 아래에서 숨을 고르면, 마음의 물결이 잔잔해집니다.</p>
+      <div class="chips" id="breathModes"></div>
+
+      <div class="breath-wrap">
+        <div class="breath-halo" aria-hidden="true"></div>
+        <div class="breath-circle" id="breathCircle">
+          <span class="breath-phase" id="breathPhase">준비</span>
+          <span class="breath-count" id="breathCount">—</span>
+        </div>
+        <div class="breath-ringtext" id="breathRing">4 · 7 · 8</div>
+      </div>
+
+      <p class="breath-guide" id="breathGuide">들숨 4초 · 멈춤 7초 · 날숨 8초</p>
+      <div class="medit-stats">
+        <div><b id="meditCycles">0</b><small>호흡</small></div>
+        <div><b id="meditTime">00:00</b><small>시간</small></div>
+        <div><button class="mini-toggle" id="chimeToggle" type="button" aria-pressed="true">🔔 종소리</button></div>
+      </div>
+      <button class="btn btn--primary btn--block" id="breathToggle" type="button">명상 시작</button>
+      <p class="footnote">4-7-8 호흡은 잠들기 전, 4-4-4-4 호흡은 마음을 가다듬을 때 좋아요.</p>
+    </section>
+
+    <!-- ================= 하단 내비게이션 ================= -->
+    <nav class="tabbar" id="tabbar" aria-label="주요 메뉴">
+      <button class="tab is-active" data-tab="today" type="button"><span class="tab__ico">🌙</span><span class="tab__tx">오늘</span></button>
+      <button class="tab" data-tab="saju" type="button"><span class="tab__ico">📜</span><span class="tab__tx">사주</span></button>
+      <button class="tab" data-tab="tarot" type="button"><span class="tab__ico">🃏</span><span class="tab__tx">타로</span></button>
+      <button class="tab" data-tab="dream" type="button"><span class="tab__ico">🍵</span><span class="tab__tx">꿈풀이</span></button>
+      <button class="tab" data-tab="naming" type="button"><span class="tab__ico">🖌</span><span class="tab__tx">작명</span></button>
+      <button class="tab" data-tab="match" type="button"><span class="tab__ico">💞</span><span class="tab__tx">궁합</span></button>
+      <button class="tab" data-tab="meditate" type="button"><span class="tab__ico">🧘</span><span class="tab__tx">명상</span></button>
+    </nav>
+  </div>
+</div>
+
+<div class="sheet-root" id="sheetRoot" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
